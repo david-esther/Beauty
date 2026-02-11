@@ -1,36 +1,126 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BeautyCenter Frontend (Next.js)
 
-## Getting Started
+Frontend du projet BeautyCenter.
 
-First, run the development server:
+Ce projet depend du backend `beauty_api` qui doit etre lance en local.
+
+## 1. Prerequis
+
+- Node.js 20+ (recommande: Node 20 LTS)
+- npm 10+
+- Backend `beauty_api` clone et configure
+
+## 2. Recuperer le projet
+
+```bash
+git clone <URL_DU_REPO_FRONTEND>
+cd Beauty
+```
+
+## 3. Installer les dependances
+
+```bash
+npm install
+```
+
+## 4. Variables d environnement
+
+Creer `Beauty/.env.local` (tu peux partir de `.env.local.example`):
+
+```bash
+cp .env.local.example .env.local
+```
+
+PowerShell:
+
+```powershell
+Copy-Item .env.local.example .env.local
+```
+
+Puis verifier la valeur:
+
+```env
+NEXT_PUBLIC_BACKEND_URL=http://localhost:5000/api
+```
+
+Notes:
+- Le frontend lit `NEXT_PUBLIC_BACKEND_URL` via `src/services/api.ts`.
+- Si le backend tourne ailleurs, modifier cette URL.
+
+## 5. Lancer le frontend
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Par defaut:
+- `http://localhost:3000`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Si 3000 est pris, Next.js peut passer sur:
+- `http://localhost:3001`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 6. Ordre de lancement recommande
 
-## Learn More
+1. Lancer le backend `beauty_api`
+2. Lancer le frontend `Beauty`
 
-To learn more about Next.js, take a look at the following resources:
+Sinon, erreurs probables:
+- `ERR_CONNECTION_REFUSED`
+- erreurs CORS
+- redirection login en boucle
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 7. Comptes de test (si seed backend execute)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Admin: `admin@beauty.com / Admin1234!`
+- Institut: `institut1@beauty.com / Institut1234!`
+- Client: `client1@beauty.com / Client1234!`
 
-## Deploy on Vercel
+## 8. Scripts disponibles
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `npm run dev` -> mode developpement
+- `npm run build` -> build production
+- `npm run start` -> execution build
+- `npm run lint` -> lint
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 9. Architecture rapide
+
+- `src/app` -> pages (App Router)
+- `src/components` -> composants UI
+- `src/services/api.ts` -> client Axios
+
+## 10. Session et roles
+
+- Session verifiee dans `src/app/layout.tsx` via `GET /auth/me`
+- Redirections selon role:
+  - CLIENT -> `/`
+  - INSTITUT -> `/dashboard/institut`
+  - ADMIN -> `/admin`
+
+## 11. Problemes frequents
+
+### 11.1 CORS error dans le navigateur
+
+Verifier:
+- backend demarre
+- `FRONTEND_URLS` cote backend contient le port frontend
+- URL API dans `.env.local`
+
+### 11.2 404 sur des requetes API
+
+Verifier:
+- backend est sur `http://localhost:5000`
+- variable `NEXT_PUBLIC_BACKEND_URL` finit par `/api`
+
+### 11.3 `Unauthorized` apres login
+
+Verifier:
+- backend pose bien le cookie (endpoint login)
+- appels Axios avec `withCredentials: true` (deja configure)
+- horloge systeme correcte
+
+## 12. Notes importantes pour ton collegue
+
+- Ne pas committer `.env.local`.
+- Ce frontend ne fonctionne pas sans backend actif.
+- Le dossier `Beauty/prisma` n est pas utilise pour le runtime frontend actuel.
+  - La base et les migrations actives sont dans le repo backend `beauty_api/prisma`.
